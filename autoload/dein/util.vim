@@ -13,6 +13,13 @@ endfunction
 function! dein#util#_is_windows() abort
   return s:is_windows
 endfunction
+function! dein#util#_globpath(base, pattern) abort
+  " NOTE: Use globpath() instead of glob().
+  " glob() returns [] with 'wildignorecase' when a parent directory of {base}
+  " is not readable (e.g. /data in Android Termux).
+  " https://github.com/neovim/neovim/issues/6787
+  return globpath(a:base->escape(','), a:pattern, v:true, v:true)
+endfunction
 function! dein#util#_is_mac() abort
   return !s:is_windows && !has('win32unix')
         \ && (has('mac') || has('macunix') || has('gui_macvim')
@@ -379,8 +386,8 @@ function! dein#util#_save_state(is_starting) abort
 endfunction
 function! dein#util#_clear_state() abort
   const base = dein#util#_get_cache_path()
-  for cache in (base .. '/state_*.vim')->glob(v:true, v:true)
-        \ + (base .. '/cache_*')->glob(v:true, v:true)
+  for cache in dein#util#_globpath(base, 'state_*.vim')
+        \ + dein#util#_globpath(base, 'cache_*')
     call delete(cache)
   endfor
 endfunction

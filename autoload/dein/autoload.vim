@@ -41,9 +41,9 @@ function! dein#autoload#_source(plugins) abort
           execute 'augroup filetypedetect'
         endif
       endif
-      let files = (directory .. '/**/*.vim')->glob(v:true, v:true)
+      let files = dein#util#_globpath(directory, '**/*.vim')
       if has('nvim')
-        let files += (directory .. '/**/*.lua')->glob(v:true, v:true)
+        let files += dein#util#_globpath(directory, '**/*.lua')
       endif
       for file in files
         execute 'source' file->fnameescape()
@@ -437,10 +437,11 @@ function! s:is_reset_ftplugin(plugins) abort
         \ })->empty())
     if check_ftplugin
           \ || ftplugin->isdirectory() || after->isdirectory()
-          \ || (ftplugin .. '_*.vim')->glob(v:true) !=# ''
-          \ || (after .. '_*.vim')->glob(v:true) !=# ''
-          \ || (ftplugin .. '_*.lua')->glob(v:true) !=# ''
-          \ || (after .. '_*.lua')->glob(v:true) !=# ''
+          \ || !(['ftplugin', 'after/ftplugin']
+          \      ->map({ _, dir -> ['vim', 'lua']
+          \        ->map({ _, ext -> dein#util#_globpath(plugin.rtp,
+          \              printf('%s/%s_*.%s', dir, &l:filetype, ext)) })
+          \      })->flatten()->empty())
       return 1
     endif
   endfor

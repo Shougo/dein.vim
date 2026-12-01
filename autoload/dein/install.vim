@@ -205,8 +205,8 @@ function! dein#install#_get_updated_plugins(plugins, async) abort
 
   " Get the last updated time by rollbackfile timestamp.
   " NOTE: .git timestamp may be changed by git commands.
-  const rollbacks = (s:get_rollback_directory() .. '/*')->glob(
-        \ v:true, v:true)->sort()->reverse()
+  const rollbacks = dein#util#_globpath(s:get_rollback_directory(), '*')
+        \ ->sort()->reverse()
   const rollback_time = rollbacks->empty() ? -1 : rollbacks[0]->getftime()
 
   " Compare with .git directory updated time.
@@ -341,8 +341,8 @@ function! dein#install#_rollback(date, plugins) abort
     return
   endif
 
-  const glob = s:get_rollback_directory() .. '/' .. a:date .. '*'
-  const rollbacks = glob->glob(v:true, v:true)->sort()->reverse()
+  const rollbacks = dein#util#_globpath(
+        \ s:get_rollback_directory(), a:date .. '*')->sort()->reverse()
   if rollbacks->empty()
     return
   endif
@@ -710,7 +710,7 @@ function! dein#install#_remote_plugins() abort
   let remote_plugins = dein#get()->values()
         \ ->filter({ _, val ->
         \  (val.rtp .. '/rplugin')->isdirectory() && !val.sourced
-        \  && !((val.rtp .. '/rplugin/*/*/__init__.py')->glob(1, 1)->empty())
+        \  && !(dein#util#_globpath(val.rtp, 'rplugin/*/*/__init__.py')->empty())
         \ })
   if remote_plugins->empty()
     return
@@ -1100,7 +1100,7 @@ function! dein#install#_copy_directories(srcs, dest) abort
   endif
 
   let srcs = a:srcs->copy()
-        \ ->filter({ _, val -> len(glob(val .. '/*', v:true, v:true)) })
+        \ ->filter({ _, val -> !(dein#util#_globpath(val, '*')->empty()) })
         \ ->map({ _, val -> shellescape(val .. '/') })
 
   if 'rsync'->executable()
@@ -1133,7 +1133,7 @@ function! dein#install#_copy_directories_vim(srcs, dest) abort
   for src in a:srcs
     let src = dein#util#_substitute_path(src)
 
-    for srcpath in (src .. '/**/*')->glob(1, 1)
+    for srcpath in dein#util#_globpath(src, '**/*')
       let srcpath = dein#util#_substitute_path(srcpath)
       let destpath = srcpath->substitute(
             \ dein#util#escape_match(src),
@@ -1185,7 +1185,7 @@ function! dein#install#_deno_cache(plugins = []) abort
 
     call dein#install#_system(
           \ ['deno', 'cache', '--no-check'] +
-          \ (plugin.rtp .. '/denops/**/*.ts')->glob(1, 1))
+          \ dein#util#_globpath(plugin.rtp, 'denops/**/*.ts'))
   endfor
 endfunction
 

@@ -308,7 +308,7 @@ function! dein#parse#_local(localdir, options, includes) abort
   const base = fnamemodify(dein#util#_expand(a:localdir), ':p')
   let directories = []
   for glob in a:includes
-    let directories += (base .. glob)->glob(v:true, v:true)
+    let directories += dein#util#_globpath(base, glob)
           \ ->filter({ _, val -> val->isdirectory() })
           \ ->map({ _, val -> dein#util#_substitute_path(
           \       val->fnamemodify(':p'))->substitute('/$', '', '')
