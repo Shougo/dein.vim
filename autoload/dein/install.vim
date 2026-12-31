@@ -396,6 +396,11 @@ function! dein#install#_recache_runtimepath() abort
   call dein#install#_rm(runtime .. '/deno.json')
   call dein#install#_rm(runtime .. '/deno.jsonc')
 
+  " Remove go.mod and go.sum files.
+  " NOTE: "runtime" must not be detected as the Go module of a merged plugin.
+  call dein#install#_rm(runtime .. '/go.mod')
+  call dein#install#_rm(runtime .. '/go.sum')
+
   if g:->get('dein#auto_remote_plugins', v:true)
     silent call dein#remote_plugins()
   endif

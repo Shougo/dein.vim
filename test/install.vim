@@ -721,3 +721,25 @@ function! s:suite.ftplugin() abort
         \ (dein#util#_get_runtime_path() .. '/after/ftplugin/_.vim')
         \ ->filereadable())
 endfunction
+
+function! s:suite.recache_module_files() abort
+  const base = tempname()
+  const path = base .. '/foo'
+  call mkdir(path .. '/autoload', 'p')
+  call writefile(['" foo'], path .. '/autoload/foo.vim')
+  for file in ['deno.json', 'go.mod', 'go.sum']
+    call writefile([''], path .. '/' .. file)
+  endfor
+
+  call dein#begin(base .. '/dein')
+  call dein#add(path, #{ merged: 1 })
+  call dein#end()
+
+  call dein#recache_runtimepath()
+
+  const runtime = dein#util#_get_runtime_path()
+  call s:assert.true((runtime .. '/autoload/foo.vim')->filereadable())
+  for file in ['deno.json', 'go.mod', 'go.sum']
+    call s:assert.false((runtime .. '/' .. file)->filereadable(), file)
+  endfor
+endfunction
