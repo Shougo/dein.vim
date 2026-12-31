@@ -163,6 +163,7 @@ function! dein#parse#_dict(plugin) abort
           \ && !(plugin->has_key('if'))
           \ && !(plugin->has_key('hook_post_update'))
           \ && plugin.rtp->stridx(dein#util#_get_base_path()) == 0
+          \ && !((plugin.path .. '/go.mod')->filereadable())
   endif
 
   if plugin->has_key('hooks_file')
