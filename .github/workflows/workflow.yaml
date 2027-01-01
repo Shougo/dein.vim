@@ -22,7 +22,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Initialize Neovim
-        uses: rhysd/action-setup-vim@v1.6.1
+        uses: rhysd/action-setup-vim@v1.6.2
         id: vim
         with:
           neovim: true
