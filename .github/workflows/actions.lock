@@ -5,15 +5,15 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/workflow.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'rhysd/action-setup-vim@v1.6.1'
+        - 'rhysd/action-setup-vim@v1.6.2'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'rhysd/action-setup-vim@v1.6.1':
-        ref: 'v1.6.1'
-        commit: 'sha1-febef33995d6649302e9d88dda81e071b68f16a7'
+    'rhysd/action-setup-vim@v1.6.2':
+        ref: 'v1.6.2'
+        commit: 'sha1-6bdd3f21930f4d3603cae241f2addd0df566dad8'
         owner_id: 823277
         repo_id: 235934613
